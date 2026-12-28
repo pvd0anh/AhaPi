@@ -48,5 +48,13 @@
     "tag": "Toán 6",
     "new": true,
     "image": "art/canh-hoa-hinh-vuong.svg"
+  },
+  {
+    "file": "may-quay-180.html",
+    "title": "Máy quay 180°",
+    "text": "Chọn hình, đoán trước rồi quay nửa vòng quanh tâm: hình trùng khít với chính nó là hình có tâm đối xứng.",
+    "tag": "Toán 6",
+    "new": true,
+    "image": "art/may-quay-180.svg"
   }
 ]

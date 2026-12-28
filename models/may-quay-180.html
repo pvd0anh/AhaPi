@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Máy quay 180° – Nhận diện hình có tâm đối xứng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3F7FB; --grid:#DCE6F2; --card:#FFFFFF; --ink:#1B2A4A; --muted:#5B6B86; --line:#C9D6E6;
+  --shape:#2F6FEB; --rot:#E8A317; --both:#1F9D6B; --miss:#D64545; --shadow:0 2px 0 #C9D6E6;
+  box-sizing:border-box; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#111A2B; --grid:#1C2940; --card:#172238; --ink:#E6EDF8; --muted:#9AAAC4; --line:#2C3C5A;
+  --shape:#6C9DFF; --rot:#F2BE4A; --both:#3CC28F; --miss:#FF7A7A; --shadow:0 2px 0 #0B1220;}}
+:root[data-theme="dark"]{
+  --paper:#111A2B; --grid:#1C2940; --card:#172238; --ink:#E6EDF8; --muted:#9AAAC4; --line:#2C3C5A;
+  --shape:#6C9DFF; --rot:#F2BE4A; --both:#3CC28F; --miss:#FF7A7A; --shadow:0 2px 0 #0B1220;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:24px 24px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 40px}
+header h1{font-size:clamp(1.5rem,3.4vw,2.3rem);font-weight:800;margin:0 0 4px;letter-spacing:-.01em}
+header p{margin:0 0 18px;color:var(--muted);max-width:70ch}
+.flow{display:grid;grid-template-columns:260px 1fr 1fr;gap:16px;align-items:stretch}
+@media (max-width:920px){.flow{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.panel h2{font-size:1rem;margin:0 0 10px;font-weight:700;display:flex;gap:8px;align-items:center}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:var(--card);font-size:.8rem}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px;max-height:430px;overflow:auto;padding:2px}
+.item{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:4px 2px 6px;cursor:pointer;color:var(--ink);font:inherit;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px}
+.item canvas{width:52px;height:52px}
+.item[aria-pressed="true"]{border-color:var(--shape);background:color-mix(in srgb,var(--shape) 12%,transparent)}
+.item .tag{font-size:.9rem;line-height:1;height:12px}
+.upload{margin-top:10px;display:block;font-size:.85rem;color:var(--muted)}
+.upload input{margin-top:4px;max-width:100%;font:inherit;font-size:.8rem}
+.stage{display:flex;flex-direction:column;align-items:center;gap:10px}
+.stage canvas{width:100%;max-width:300px;aspect-ratio:1;border-radius:50%;border:2px dashed var(--line)}
+.angle{font-size:2.6rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.angle small{font-size:1rem;color:var(--muted);font-weight:500}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+button.b{font:inherit;font-weight:700;border-radius:10px;padding:9px 14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--card);cursor:pointer}
+button.b.ghost{background:transparent;color:var(--ink)}
+button.b[aria-pressed="true"]{background:var(--shape);border-color:var(--shape);color:#fff}
+button:focus-visible{outline:3px solid var(--rot);outline-offset:2px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.guess{font-size:.85rem;color:var(--muted);text-align:center}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.8rem;color:var(--muted);margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp figure{margin:0;text-align:center;font-size:.8rem;color:var(--muted)}
+.cmp canvas{width:100%;aspect-ratio:1;border:1.5px solid var(--line);border-radius:10px}
+.overlay{margin-top:8px}
+.overlay canvas{width:100%;max-width:260px;aspect-ratio:1;display:block;margin:0 auto;border:1.5px solid var(--line);border-radius:10px}
+.verdict{margin-top:10px;border-radius:12px;padding:10px 12px;font-weight:700;text-align:center;border:2px solid var(--line)}
+.verdict.yes{border-color:var(--both);color:var(--both)}
+.verdict.no{border-color:var(--miss);color:var(--miss)}
+.verdict span{display:block;font-weight:500;font-size:.85rem;color:var(--muted)}
+.results{margin-top:16px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:480px}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-weight:500}
+td.y{color:var(--both);font-weight:700} td.n{color:var(--miss);font-weight:700}
+.score{float:right;font-weight:700}
+.note{font-size:.82rem;color:var(--muted);margin-top:10px}
+.home-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px 6px 8px;border-radius:99px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:none}
+.home-link:hover{color:var(--ink);border-color:var(--muted)}
+.home-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.home-link b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#5B3FA8;color:#fff;
+  font-family:Georgia,serif;font-style:italic;font-size:13px}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="home-link" href="../index.html"><b>π</b>← Trang chủ AhaPi</a>
+<header>
+  <h1>Máy quay 180°: hình nào có tâm đối xứng?</h1>
+  <p>Chọn một hình, đoán trước, rồi bấm quay. Máy quay hình nửa vòng quanh tâm của nó và chồng lên hình gốc. Trùng khít hoàn toàn thì hình có tâm đối xứng.</p>
+</header>
+
+<div class="flow">
+  <section class="panel" aria-labelledby="h1">
+    <h2 id="h1"><span class="step">1</span>Danh sách hình</h2>
+    <div class="list" id="list"></div>
+    <label class="upload">Thêm ảnh của bạn (nền trắng, hình màu đậm):
+      <input type="file" id="file" accept="image/*">
+    </label>
+  </section>
+
+  <section class="panel stage" aria-labelledby="h2">
+    <h2 id="h2" style="align-self:flex-start"><span class="step">2</span>Máy quay</h2>
+    <canvas id="stage" width="320" height="320" aria-label="Hình đang quay"></canvas>
+    <div class="angle" aria-live="polite"><span id="deg">0</span>°<small> / 180°</small></div>
+    <div class="guess">Em dự đoán:</div>
+    <div class="btns" role="group" aria-label="Dự đoán">
+      <button class="b ghost" id="gYes" aria-pressed="false">Có tâm</button>
+      <button class="b ghost" id="gNo" aria-pressed="false">Không có tâm</button>
+    </div>
+    <div class="btns">
+      <button class="b" id="spin">Quay 180°</button>
+      <button class="b ghost" id="all">Kiểm tra cả danh sách</button>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="h3">
+    <h2 id="h3"><span class="step">3</span>So sánh và phân loại</h2>
+    <div class="cmp">
+      <figure><canvas id="cA" width="160" height="160"></canvas><figcaption>Hình gốc</figcaption></figure>
+      <figure><canvas id="cB" width="160" height="160"></canvas><figcaption>Sau khi quay 180°</figcaption></figure>
+    </div>
+    <div class="overlay"><canvas id="cO" width="240" height="240" aria-label="Hai hình chồng lên nhau"></canvas></div>
+    <div class="legend"><span><i style="background:var(--both)"></i>Trùng nhau</span><span><i style="background:var(--shape)"></i>Chỉ hình gốc</span><span><i style="background:var(--rot)"></i>Chỉ hình đã quay</span></div>
+    <div class="verdict" id="verdict">Chưa có kết quả<span>Bấm “Quay 180°” để kiểm tra</span></div>
+  </section>
+</div>
+
+<section class="panel results" aria-labelledby="h4">
+  <h2 id="h4" style="flex-wrap:wrap">Bảng kết quả <span class="score" id="score" style="margin-left:auto"></span>
+    <button class="b ghost" id="reset" style="padding:6px 12px;font-size:.85rem">Làm lại từ đầu</button></h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Hình</th><th>Độ trùng khớp</th><th>Kết luận</th><th>Dự đoán</th></tr></thead>
+    <tbody id="tbody"><tr><td colspan="4" style="color:var(--muted)">Chưa kiểm tra hình nào.</td></tr></tbody>
+  </table></div>
+  <p class="note">Cách máy làm: tâm quay là trọng tâm các điểm ảnh của hình (nếu hình có tâm đối xứng thì tâm đó chính là trọng tâm). Mỗi điểm M được đưa đến M′ đối xứng với M qua tâm. Độ trùng khớp ≥ 97% được tính là trùng khít (chừa sai số do viền ảnh).</p>
+</section>
+</div>
+
+<script>
+(function(){
+const S=240, C=120, TH=0.97;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function poly(c,pts){c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();}
+function reg(n,r,rot){const a=[];for(let i=0;i<n;i++){const t=rot+i*2*Math.PI/n;a.push([C+r*Math.cos(t),C+r*Math.sin(t)]);}return a;}
+function stroke(c,w,paths,cap){c.lineWidth=w;c.lineCap=cap||'butt';c.lineJoin='round';paths.forEach(p=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();});}
+const SHAPES=[
+ {n:'Hình bình hành',d:c=>poly(c,[[45,165],[150,165],[195,75],[90,75]])},
+ {n:'Tam giác đều',d:c=>poly(c,reg(3,100,-Math.PI/2))},
+ {n:'Chữ X',d:c=>stroke(c,28,[[[60,50],[180,190]],[[180,50],[60,190]]])},
+ {n:'Hình thang cân',d:c=>poly(c,[[45,170],[195,170],[155,75],[85,75]])},
+ {n:'Hình chữ nhật',d:c=>c.fillRect(35,75,170,90)},
+ {n:'Hình vuông',d:c=>c.fillRect(55,55,130,130)},
+ {n:'Hình thoi',d:c=>poly(c,[[120,30],[180,120],[120,210],[60,120]])},
+ {n:'Lục giác đều',d:c=>poly(c,reg(6,95,0))},
+ {n:'Ngũ giác đều',d:c=>poly(c,reg(5,100,-Math.PI/2))},
+ {n:'Ngôi sao 5 cánh',d:c=>{const a=[];for(let i=0;i<10;i++){const r=i%2?42:105,t=-Math.PI/2+i*Math.PI/5;a.push([C+r*Math.cos(t),C+r*Math.sin(t)]);}poly(c,a);}},
+ {n:'Hình tròn',d:c=>{c.beginPath();c.arc(C,C,90,0,7);c.fill();}},
+ {n:'Chữ N',d:c=>stroke(c,26,[[[65,190],[65,50],[175,190],[175,50]]])},
+ {n:'Chữ Z',d:c=>stroke(c,26,[[[60,55],[180,55],[60,185],[180,185]]])},
+ {n:'Chữ S',d:c=>{c.lineWidth=24;c.lineCap='butt';c.beginPath();c.arc(120,85,35,-Math.PI/6,Math.PI/2,true);c.arc(120,155,35,-Math.PI/2,5*Math.PI/6,false);c.stroke();}},
+ {n:'Chữ H',d:c=>stroke(c,26,[[[65,50],[65,190]],[[175,50],[175,190]],[[65,120],[175,120]]])},
+ {n:'Chữ A',d:c=>stroke(c,24,[[[60,195],[120,50],[180,195]],[[88,145],[152,145]]])},
+ {n:'Chữ T',d:c=>stroke(c,26,[[[50,60],[190,60]],[[120,60],[120,195]]])},
+ {n:'Mũi tên',d:c=>poly(c,[[40,100],[140,100],[140,65],[200,120],[140,175],[140,140],[40,140]])},
+];
+
+// Build mask from a drawing function or image
+function maskFrom(drawFn){
+  const cv=document.createElement('canvas');cv.width=cv.height=S;const c=cv.getContext('2d');
+  c.fillStyle='#fff';c.fillRect(0,0,S,S);c.fillStyle='#000';c.strokeStyle='#000';drawFn(c);
+  const d=c.getImageData(0,0,S,S).data, m=new Uint8Array(S*S);
+  for(let i=0;i<S*S;i++){const a=d[i*4+3]/255;const lum=(0.299*d[i*4]+0.587*d[i*4+1]+0.114*d[i*4+2])*a+255*(1-a);m[i]=lum<128?1:0;}
+  return m;
+}
+function analyse(m){
+  let sx=0,sy=0,n=0;for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(m[y*S+x]){sx+=x;sy+=y;n++;}
+  if(!n)return null;const cx=sx/n,cy=sy/n;
+  const r=new Uint8Array(S*S);
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const X=Math.round(2*cx-x),Y=Math.round(2*cy-y);if(X>=0&&X<S&&Y>=0&&Y<S&&m[Y*S+X])r[y*S+x]=1;}
+  const dil=a=>{const o=new Uint8Array(S*S);for(let y=0;y<S;y++)for(let x=0;x<S;x++)if(a[y*S+x])for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const X=x+dx,Y=y+dy;if(X>=0&&X<S&&Y>=0&&Y<S)o[Y*S+X]=1;}return o;};
+  const dm=dil(m),dr=dil(r);let A=0,B=0,hitA=0,hitB=0;
+  for(let i=0;i<S*S;i++){if(m[i]){A++;if(dr[i])hitA++;}if(r[i]){B++;if(dm[i])hitB++;}}
+  const score=(hitA+hitB)/(A+B);
+  return {cx,cy,r,score,yes:score>=TH};
+}
+function hex(h){h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function paint(canvas,layers){ // layers: [{m,color}] or overlay mode
+  const c=canvas.getContext('2d'),w=canvas.width;const tmp=document.createElement('canvas');tmp.width=tmp.height=S;const t=tmp.getContext('2d');
+  const img=t.createImageData(S,S);
+  for(let i=0;i<S*S;i++){let col=null;for(const L of layers){const v=L.f(i);if(v){col=v;}}if(col){img.data[i*4]=col[0];img.data[i*4+1]=col[1];img.data[i*4+2]=col[2];img.data[i*4+3]=235;}}
+  t.putImageData(img,0,0);c.clearRect(0,0,w,w);c.imageSmoothingEnabled=true;c.drawImage(tmp,0,0,w,w);return tmp;
+}
+function dot(canvas,cx,cy){const c=canvas.getContext('2d'),k=canvas.width/S;c.fillStyle=css('--miss');c.beginPath();c.arc(cx*k,cy*k,Math.max(3,4*k),0,7);c.fill();}
+
+// State
+const items=SHAPES.map(s=>({name:s.n,m:maskFrom(s.d)}));
+let cur=0,guess=null,busy=false;const results=new Map();
+const list=document.getElementById('list');
+function renderList(){
+  list.innerHTML='';
+  items.forEach((it,i)=>{
+    const b=document.createElement('button');b.className='item';b.setAttribute('aria-pressed',i===cur);
+    const cv=document.createElement('canvas');cv.width=cv.height=104;
+    const col=hex(css('--ink'));paint(cv,[{f:j=>it.m[j]?col:null}]);
+    const r=results.get(i);const tag=document.createElement('span');tag.className='tag';tag.textContent=r?(r.yes?'✓':'✗'):'';tag.style.color=r?(r.yes?css('--both'):css('--miss')):'';
+    b.append(cv,document.createTextNode(it.name),tag);
+    b.onclick=()=>{if(busy)return;select(i);};list.append(b);
+  });
+}
+const stage=document.getElementById('stage'),sc=stage.getContext('2d'),deg=document.getElementById('deg');
+let sprite=null,info=null;
+function select(i){
+  cur=i;info=analyse(items[i].m);
+  sprite=paint(document.createElement('canvas'),[{f:j=>items[i].m[j]?hex(css('--shape')):null}]);
+  drawStage(0);clearCompare();setGuess(null);renderList();
+}
+function drawStage(a){
+  const w=stage.width,k=w/S;sc.clearRect(0,0,w,w);
+  if(!info){sc.fillStyle=css('--muted');sc.font='16px sans-serif';sc.textAlign='center';sc.fillText('Không tìm thấy hình',w/2,w/2);return;}
+  // ghost of original
+  sc.globalAlpha=.18;sc.drawImage(sprite,0,0,w,w);sc.globalAlpha=1;
+  sc.save();sc.translate(info.cx*k,info.cy*k);sc.rotate(a*Math.PI/180);sc.translate(-info.cx*k,-info.cy*k);sc.drawImage(sprite,0,0,w,w);sc.restore();
+  // protractor arc
+  sc.strokeStyle=css('--rot');sc.lineWidth=4;sc.lineCap='round';sc.beginPath();sc.arc(w/2,w/2,w/2-8,-Math.PI/2,-Math.PI/2+a*Math.PI/180);sc.stroke();
+  dot(stage,info.cx,info.cy);deg.textContent=Math.round(a);
+}
+const cA=document.getElementById('cA'),cB=document.getElementById('cB'),cO=document.getElementById('cO'),verdict=document.getElementById('verdict');
+function clearCompare(){[cA,cB,cO].forEach(c=>c.getContext('2d').clearRect(0,0,c.width,c.height));verdict.className='verdict';verdict.innerHTML='Chưa có kết quả<span>Bấm “Quay 180°” để kiểm tra</span>';}
+function showCompare(){
+  const m=items[cur].m,r=info.r,sA=hex(css('--shape')),sB=hex(css('--rot')),sBoth=hex(css('--both'));
+  paint(cA,[{f:i=>m[i]?sA:null}]);dot(cA,info.cx,info.cy);
+  paint(cB,[{f:i=>r[i]?sB:null}]);dot(cB,info.cx,info.cy);
+  paint(cO,[{f:i=>m[i]&&!r[i]?sA:null},{f:i=>r[i]&&!m[i]?sB:null},{f:i=>m[i]&&r[i]?sBoth:null}]);dot(cO,info.cx,info.cy);
+  const p=(info.score*100).toFixed(1);
+  verdict.className='verdict '+(info.yes?'yes':'no');
+  let g='';if(guess!==null)g=(guess===info.yes)?' Em đoán đúng!':' Em đoán chưa đúng.';
+  verdict.innerHTML=(info.yes?'CÓ tâm đối xứng':'KHÔNG có tâm đối xứng')+`<span>Độ trùng khớp: ${p}%.${g}</span>`;
+}
+function record(){
+  results.set(cur,{name:items[cur].name,score:info.score,yes:info.yes,guess});
+  const tb=document.getElementById('tbody');tb.innerHTML='';let right=0,guessed=0;
+  [...results.values()].forEach(r=>{
+    const tr=document.createElement('tr');
+    let gtxt='—';if(r.guess!==null){guessed++;const ok=r.guess===r.yes;if(ok)right++;gtxt=(r.guess?'Có':'Không')+(ok?' ✓':' ✗');}
+    tr.innerHTML=`<td>${r.name}</td><td>${(r.score*100).toFixed(1)}%</td><td class="${r.yes?'y':'n'}">${r.yes?'Có tâm đối xứng':'Không có tâm đối xứng'}</td><td>${gtxt}</td>`;tb.append(tr);
+  });
+  document.getElementById('score').textContent=guessed?`Đoán đúng ${right}/${guessed}`:'';
+  renderList();
+}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function spin(dur){
+  return new Promise(res=>{
+    if(!info){res();return;}
+    if(reduce||dur===0){drawStage(180);res();return;}
+    const t0=performance.now();
+    const step=t=>{const p=Math.min(1,(t-t0)/dur);const e=p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2;drawStage(180*e);if(p<1)requestAnimationFrame(step);else res();};
+    requestAnimationFrame(step);
+  });
+}
+const btnSpin=document.getElementById('spin'),btnAll=document.getElementById('all');
+const btnReset=document.getElementById('reset');
+function lock(v){busy=v;btnSpin.disabled=v;btnAll.disabled=v;btnReset.disabled=v;}
+btnReset.onclick=()=>{
+  if(busy)return;
+  if(results.size&&!confirm('Xóa toàn bộ kết quả và kiểm tra lại từ đầu?'))return;
+  results.clear();
+  document.getElementById('tbody').innerHTML='<tr><td colspan="4" style="color:var(--muted)">Chưa kiểm tra hình nào.</td></tr>';
+  document.getElementById('score').textContent='';
+  select(0);
+};
+btnSpin.onclick=async()=>{if(busy||!info)return;lock(true);drawStage(0);await spin(1400);showCompare();record();lock(false);};
+btnAll.onclick=async()=>{if(busy)return;lock(true);for(let i=0;i<items.length;i++){select(i);await spin(600);showCompare();record();await new Promise(r=>setTimeout(r,250));}lock(false);};
+const gYes=document.getElementById('gYes'),gNo=document.getElementById('gNo');
+function setGuess(v){guess=v;gYes.setAttribute('aria-pressed',v===true);gNo.setAttribute('aria-pressed',v===false);}
+gYes.onclick=()=>setGuess(guess===true?null:true);
+gNo.onclick=()=>setGuess(guess===false?null:false);
+document.getElementById('file').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;const url=URL.createObjectURL(f);const img=new Image();
+  img.onload=()=>{const k=Math.min((S-20)/img.width,(S-20)/img.height),w=img.width*k,h=img.height*k;
+    items.push({name:f.name.replace(/\.[^.]+$/,'').slice(0,18)||'Ảnh của tôi',m:maskFrom(c=>c.drawImage(img,(S-w)/2,(S-h)/2,w,h))});
+    URL.revokeObjectURL(url);select(items.length-1);};
+  img.src=url;e.target.value='';
+};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>select(cur));
+select(0);
+})();
+</script>
+</body>
+</html>

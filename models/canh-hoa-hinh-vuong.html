@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diện tích phần tô đậm – hình vuông cạnh 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d4f4b; --bg2: #13716a; --line: #ffffff; --pink: #e8438c;
+    --orange: #ffb347; --yellow: #ffe14a; --blue: #1a9cf2; --muted: #b9e3dd;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0b4542; } }
+  :root[data-theme="dark"] { --bg: #0b4542; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  body {
+    margin: 0; min-height: 100%; color: var(--line);
+    background: radial-gradient(circle at 50% 35%, var(--bg2), var(--bg) 70%) fixed, var(--bg);
+    font-family: "Baloo 2", "Segoe UI", system-ui, sans-serif;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 32px; }
+  .head { text-align: center; margin-bottom: 14px; }
+  .badge {
+    display: inline-flex; align-items: baseline; gap: 8px; padding: 4px 14px;
+    background: rgba(0,0,0,.18); border-radius: 10px;
+  }
+  .badge b { color: #fff; font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 800;
+    text-shadow: 0 0 0 var(--pink), 2px 2px 0 var(--pink), -2px -2px 0 var(--pink), 2px -2px 0 var(--pink), -2px 2px 0 var(--pink); }
+  .badge span { color: var(--orange); font-weight: 800; font-size: 1rem; }
+  .task {
+    display: inline-block; margin-top: 10px; padding: 3px 14px; background: #e9eef0;
+    color: #1d2a2c; font-weight: 800; font-size: clamp(.95rem, 2.4vw, 1.1rem); border-radius: 3px;
+  }
+  .grid { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 22px; justify-content: center; align-items: start; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.45; }
+  .steps { display: flex; flex-direction: column; gap: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { font: inherit; cursor: pointer; }
+  button.step {
+    font-weight: 700; font-size: 1.02rem; text-align: left; color: var(--line);
+    background: rgba(255,255,255,.07); border: 2px solid rgba(255,255,255,.22);
+    border-radius: 12px; padding: 8px 14px; transition: background .2s, border-color .2s;
+  }
+  button.step:hover { background: rgba(255,255,255,.14); }
+  button.step[aria-pressed="true"] { border-color: var(--yellow); background: rgba(255,225,74,.15); }
+  button:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+  .play {
+    font-weight: 800; font-size: 1.05rem; color: #1d2a2c; background: var(--yellow);
+    border: 0; border-radius: 12px; padding: 9px 18px;
+  }
+  .ghost { color: var(--muted); background: none; border: 0; text-decoration: underline; font-weight: 600; padding: 8px 4px; }
+  .tabs { display: flex; gap: 6px; background: rgba(0,0,0,.2); padding: 4px; border-radius: 12px; }
+  .tab { flex: 1; font-weight: 800; font-size: 1rem; color: var(--muted); background: none; border: 0; border-radius: 9px; padding: 7px 10px; }
+  .tab[aria-selected="true"] { background: #fff; color: #1d2a2c; }
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .list[hidden] { display: none; }
+  .note {
+    margin-top: 6px; padding: 10px 14px; border-left: 4px solid var(--yellow);
+    background: rgba(0,0,0,.15); border-radius: 0 10px 10px 0; min-height: 4.6em; line-height: 1.45;
+  }
+  .note strong { color: var(--yellow); }
+  .home-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 10px;padding:6px 12px 6px 8px;border-radius:99px;min-height:36px;
+    border:1.5px solid rgba(255,255,255,.45);color:#fff;font-size:.85rem;font-weight:600;text-decoration:none}
+  .home-link:hover{background:rgba(255,255,255,.12)}
+  .home-link:focus-visible{outline:3px solid #F9A825;outline-offset:2px}
+  .home-link b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#5B3FA8;color:#fff;
+    font-family:Georgia,serif;font-style:italic;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home-link" href="../index.html"><b>π</b>← Trang chủ AhaPi</a>
+  <div class="head">
+    <div class="badge"><b>Lớp 6 HK1</b><span>‹Diện tích hình tròn›</span></div><br>
+    <div class="task">Cạnh của hình vuông là 8, tìm diện tích của phần tô đậm</div>
+  </div>
+
+  <div class="grid">
+    <canvas id="cv" aria-label="Mô hình cắt ghép cánh hoa trong hình vuông cạnh 8"></canvas>
+
+    <div class="steps">
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" data-mode="geo" aria-selected="true">Mô hình hình học</button>
+        <button class="tab" role="tab" data-mode="paper" aria-selected="false">Cắt ghép giấy màu</button>
+      </div>
+      <div class="row">
+        <button class="play" id="auto">▶ Phát cả bài</button>
+        <button class="ghost" id="reset">Về đề bài</button>
+      </div>
+      <div class="list" data-list="geo">
+        <button class="step" data-step="1" aria-pressed="false">1. Cắt đôi hình vuông và ghép lại</button>
+        <button class="step" data-step="2" aria-pressed="false">2. Vẽ hình thoi phụ trợ</button>
+        <button class="step" data-step="3" aria-pressed="false">3. Xem hình tròn</button>
+        <button class="step" data-step="4" aria-pressed="false">4. Xem hình thoi</button>
+        <button class="step" data-step="5" aria-pressed="false">5. Xem công thức tính phần tô đậm</button>
+      </div>
+      <div class="list" data-list="paper" hidden>
+        <button class="step" data-step="1" aria-pressed="false">1. Chuẩn bị giấy, đánh dấu trung điểm</button>
+        <button class="step" data-step="2" aria-pressed="false">2. Quay compa vẽ 4 nửa đường tròn</button>
+        <button class="step" data-step="3" aria-pressed="false">3. Tô màu / dán giấy màu cánh hoa</button>
+        <button class="step" data-step="4" aria-pressed="false">4. Cắt đôi theo đường ngang giữa</button>
+        <button class="step" data-step="5" aria-pressed="false">5. Đổi chỗ hai nửa, dán lên giấy nền</button>
+        <button class="step" data-step="6" aria-pressed="false">6. Cắt viên phân, gấp chồng so sánh</button>
+      </div>
+      <div class="note" id="note" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const cv = document.getElementById('cv');
+  const ctx = cv.getContext('2d');
+  const C = { line: '#ffffff', blue: '#1a9cf2', yellow: '#ffe14a', gold: '#c9a93a', pink: '#ff5d8f', bg: '#0f5c57' };
+  const FONT = '"Baloo 2", "Segoe UI", system-ui, sans-serif';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOTES = [
+    'Hình vuông cạnh <strong>8</strong>, bên trong có 4 cánh hoa được tạo bởi 4 nửa đường tròn bán kính <strong>4</strong>.',
+    'Cắt hình vuông theo đường ngang ở giữa, đổi chỗ hai nửa: 4 cánh hoa ghép thành <strong>hình tròn bán kính 4</strong> bị khoét một hình sao ở giữa.',
+    'Nối trung điểm 4 cạnh được <strong>hình thoi</strong>. Mỗi cánh hoa bị cạnh hình thoi chia thành 2 hình viên phân bằng nhau, tổng cộng 8 viên phân.',
+    'Diện tích hình tròn bán kính 4: <strong>π × 4²</strong> = 16π.',
+    'Hình thoi có hai đường chéo bằng 8: <strong>8 × 8 ÷ 2</strong> = 32.',
+    'Hình tròn trừ hình thoi được 4 viên phân bên ngoài; 4 viên phân bên trong bằng chúng, nên nhân 2:<br><strong>(π × 4² − 8 × 8 ÷ 2) × 2 = 32π − 64 ≈ 36,53</strong>.'
+  ];
+
+  const PNOTES = [
+    'Hoạt động nhóm 4 học sinh, làm trên giấy thật, không cần thiết bị điện tử. Bấm từng bước để xem cách làm.',
+    '<strong>Chuẩn bị mỗi nhóm:</strong> 1 hình vuông giấy trắng 8 cm × 8 cm, giấy màu xanh, 1 tờ giấy nền, compa, thước, kéo, hồ dán. Dùng thước đánh dấu <strong>trung điểm 4 cạnh</strong> (cách góc 4 cm).',
+    'Đặt mũi compa tại từng trung điểm, mở compa <strong>4 cm</strong>, quay nửa đường tròn vào phía trong. 4 nửa đường tròn cắt nhau tạo thành <strong>4 cánh hoa</strong>.',
+    'Tô màu hoặc cắt dán giấy màu xanh vào 4 cánh hoa. Đây chính là <strong>phần tô đậm</strong> cần tính.',
+    'Kẻ đường ngang nối trung điểm hai cạnh bên rồi <strong>cắt đôi</strong> hình vuông thành 2 nửa bằng nhau.',
+    'Đổi chỗ: nửa dưới đặt lên trên, nửa trên đặt xuống dưới, dán khít lên giấy nền. 4 cánh hoa ghép thành <strong>hình tròn bán kính 4 cm</strong> bị khoét hình sao.',
+    'Kẻ hình thoi nối trung điểm 4 cạnh. Cắt rời <strong>4 viên phân ngoài</strong> hình thoi, gấp/đặt chồng lên <strong>4 viên phân trong</strong>: trùng khít.<br>Vậy <strong>S tô đậm = 2 × (S tròn − S thoi)</strong>.'
+  ];
+  const PAPER = { sheet: '#fffdf6', petal: '#2f8fe0', stroke: '#2b3a55', piece: '#ffd23f' };
+  const GEO = { sheet: '#0f5c57', petal: '#1a9cf2', stroke: '#ffffff' };
+
+  let W = 440, H = 638, u = 40, cx = 220, cy = 200;
+  let mode = 'geo', th = GEO;
+  let step = 0, t = 1, anim = null, autoTimer = null;
+
+  function resize() {
+    const w = cv.clientWidth || 440, dpr = window.devicePixelRatio || 1;
+    W = w; H = w * 1.45;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    u = W / 10.5; cx = W / 2; cy = W * 0.06 + 4 * u;
+    draw();
+  }
+  const ease = k => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
+  const seg = (k, a, b) => Math.min(1, Math.max(0, (k - a) / (b - a)));
+
+  // geometry helper bound to an origin & unit (lets us draw full size or as an icon)
+  function G(ox, oy, uu) {
+    const P = (x, y) => [ox + x * uu, oy - y * uu];
+    const circ = (x, y, r) => { const [a, b] = P(x, y); ctx.beginPath(); ctx.arc(a, b, r * uu, 0, Math.PI * 2); };
+    const rhomb = () => { ctx.beginPath(); [[0,4],[4,0],[0,-4],[-4,0]].forEach(([x,y],i)=>{const [a,b]=P(x,y); i?ctx.lineTo(a,b):ctx.moveTo(a,b);}); ctx.closePath(); };
+    return { P, circ, rhomb, uu };
+  }
+  const corners = [[1,1],[1,-1],[-1,-1],[-1,1]];
+
+  // final (rearranged) figure: inscribed circle ∩ corner circles
+  function fillRearranged(g, color) {
+    ctx.save(); g.circ(0, 0, 4); ctx.clip();
+    ctx.fillStyle = color;
+    corners.forEach(([sx, sy]) => { g.circ(4 * sx, 4 * sy, 4); ctx.fill(); });
+    ctx.restore();
+  }
+
+  // original petals in one half, shifted by dyMath
+  function drawHalf(top, dyMath, alpha) {
+    const keepSeam = dyMath !== 0;
+    const g = G(cx, cy - dyMath * u, u);
+    ctx.save(); ctx.globalAlpha = alpha;
+    const [x0, y0] = g.P(-4, top ? 4 : 0);
+    ctx.beginPath(); ctx.rect(x0, y0, 8 * u, 4 * u); ctx.clip();
+    ctx.fillStyle = th.sheet; ctx.fillRect(x0, y0, 8 * u, 4 * u);
+    petals(g, th.petal);
+    ctx.strokeStyle = th.stroke; ctx.lineWidth = 2;
+    [[0,4],[4,0],[0,-4],[-4,0]].forEach(([x, y]) => { g.circ(x, y, 4); ctx.stroke(); });
+    ctx.restore();
+    if (!keepSeam) return;
+    ctx.save(); ctx.globalAlpha = alpha; ctx.strokeStyle = th.stroke; ctx.lineWidth = 2.2;
+    ctx.strokeRect(x0, y0, 8 * u, 4 * u); ctx.restore();
+  }
+
+  function petals(g, color) {
+    corners.forEach(([sx, sy]) => {
+      ctx.save(); g.circ(4 * sx, 0, 4); ctx.clip(); g.circ(0, 4 * sy, 4); ctx.fillStyle = color; ctx.fill(); ctx.restore();
+    });
+  }
+  function drawFigure(k) {
+    // k = 0: original petals, k = 1: halves swapped
+    const e = ease(k);
+    drawHalf(true, -4 * e, 1);           // top half slides down
+    drawHalf(false, 4 * e, k > 0 && k < 1 ? 0.9 : 1); // bottom half slides up, on top
+    if (e === 0) { const [a, b] = G(cx, cy, u).P(-4, 4); ctx.save(); ctx.strokeStyle = th.stroke; ctx.lineWidth = 2.2; ctx.strokeRect(a, b, 8 * u, 8 * u); ctx.restore(); }
+  }
+
+  function rhombLines(color, prog = 1, width = 2) {
+    const g = G(cx, cy, u), pts = [[0,4],[-4,0],[0,-4],[4,0]];
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+    // draw two edges at once from top & bottom, like the video
+    const p = prog * 2;
+    [[0,1],[2,3],[1,2],[3,0]].forEach(([i, j], n) => {
+      const f = Math.min(1, Math.max(0, p - (n < 2 ? 0 : 1))); if (f <= 0) return;
+      const [a, b] = g.P(...pts[i]), [c, d] = g.P(...pts[j]);
+      ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + (c - a) * f, b + (d - b) * f); ctx.stroke();
+    });
+    ctx.restore();
+  }
+
+  function text(s, x, y, color = C.line, px = 0.075, align = 'left') {
+    ctx.fillStyle = color; ctx.font = `800 italic ${W * px}px ${FONT}`;
+    ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y);
+  }
+  const rowY = i => cy + 4 * u + W * 0.12 + i * W * 0.135;
+  const iconX = W * 0.11, txtX = W * 0.175, iconR = W * 0.04;
+
+  function iconCircle(alpha) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.beginPath(); ctx.arc(iconX, rowY(0), iconR, 0, Math.PI * 2);
+    ctx.fillStyle = C.gold; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore();
+  }
+  function rhombAt(x, y, uu, alpha) {
+    const g = G(x, y, uu); ctx.save(); ctx.globalAlpha = alpha;
+    g.rhomb(); ctx.fillStyle = C.gold; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = '#e8cf6a'; ctx.stroke(); ctx.restore();
+  }
+  function iconShaded(alpha) {
+    const g = G(iconX, rowY(2), iconR / 4);
+    ctx.save(); ctx.globalAlpha = alpha;
+    g.circ(0, 0, 4); ctx.fillStyle = C.blue; ctx.fill();
+    ctx.save(); g.circ(0, 0, 4); ctx.clip(); ctx.fillStyle = C.bg;
+    ctx.beginPath(); // star = circle minus corner circles
+    g.circ(0, 0, 4); ctx.fill(); ctx.restore();
+    fillRearranged(g, C.blue);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = C.line; g.circ(0, 0, 4); ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    if (mode === 'paper') return drawPaper();
+    const g = G(cx, cy, u);
+
+    // figure
+    if (step === 0) drawFigure(0);
+    else if (step === 1) {
+      drawFigure(seg(t, 0.3, 1));
+      const c = seg(t, 0, 0.25);
+      if (t < 0.3) { const [a, b] = g.P(-4, 0); ctx.save(); ctx.strokeStyle = C.pink; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 8 * u * c, b); ctx.stroke(); ctx.restore(); }
+    } else drawFigure(1);
+
+    // rhombus lines
+    if (step === 2) { rhombLines(C.pink, seg(t, 0, 0.8), 3); if (t > 0.8) { ctx.save(); ctx.globalAlpha = seg(t, .8, 1); rhombLines(C.line); ctx.restore(); } }
+    if (step > 2) rhombLines(C.line);
+
+    // step 3: circle highlight → icon
+    if (step === 3) {
+      const a = seg(t, 0, 0.35) * (1 - seg(t, 0.75, 1) * 0.0);
+      ctx.save(); ctx.globalAlpha = 0.55 * a; g.circ(0, 0, 4); ctx.fillStyle = C.gold; ctx.fill(); ctx.restore();
+      ctx.save(); ctx.globalAlpha = a; g.circ(0, 0, 4); ctx.lineWidth = 5; ctx.strokeStyle = C.yellow; ctx.stroke(); ctx.restore();
+      iconCircle(seg(t, 0.4, 0.6));
+      ctx.save(); ctx.globalAlpha = seg(t, 0.6, 0.85); text('= π × 4²', txtX, rowY(0)); ctx.restore();
+    }
+    if (step > 3) { iconCircle(1); text('= π × 4²', txtX, rowY(0)); }
+
+    // step 4: rhombus → icon
+    if (step === 4) {
+      const m = ease(seg(t, 0.35, 0.85));
+      const x = cx + (iconX - cx) * m, y = cy + (rowY(1) - cy) * m, uu = u + (iconR / 4 * 1.15 - u) * m;
+      rhombAt(x, y, uu, seg(t, 0, 0.3) * (m < 1 ? 0.85 : 1));
+      ctx.save(); ctx.globalAlpha = seg(t, 0.8, 1); text('= 8 × 8 ÷ 2', txtX, rowY(1)); ctx.restore();
+    }
+    if (step > 4) { rhombAt(iconX, rowY(1), iconR / 4 * 1.15, 1); text('= 8 × 8 ÷ 2', txtX, rowY(1)); }
+
+    // step 5: shaded formula
+    if (step === 5) {
+      iconShaded(seg(t, 0, 0.1));
+      const outer = seg(t, 0.1, 0.2) * (1 - seg(t, 0.45, 0.5));
+      if (outer > 0) { // circle minus rhombus = 4 outer segments
+        ctx.save(); ctx.globalAlpha = 0.75 * outer; ctx.fillStyle = C.yellow;
+        ctx.beginPath(); const [a, b] = g.P(0, 0); ctx.arc(a, b, 4 * u, 0, Math.PI * 2);
+        [[-4,0],[0,-4],[4,0],[0,4]].forEach(([x, y], i) => { const [p, q] = g.P(x, y); i ? ctx.lineTo(p, q) : ctx.moveTo(p, q); });
+        ctx.closePath(); ctx.fill('evenodd'); ctx.restore();
+      }
+      const inner = seg(t, 0.5, 0.6) * (1 - seg(t, 0.85, 0.95));
+      if (inner > 0) { // rhombus ∩ petals = 4 inner segments
+        ctx.save(); ctx.globalAlpha = 0.75 * inner; g.rhomb(); ctx.clip(); fillRearranged(g, C.yellow); ctx.restore();
+      }
+      ctx.save(); ctx.globalAlpha = seg(t, 0.15, 0.25) * (1 - seg(t, 0.47, 0.5));
+      text('= π × 4² − 8 × 8 ÷ 2', txtX, rowY(2)); ctx.restore();
+      ctx.save(); ctx.globalAlpha = seg(t, 0.5, 0.6);
+      text('= (π × 4² − 8 × 8 ÷ 2) × 2', txtX, rowY(2), C.line, 0.068); ctx.restore();
+      ctx.save(); ctx.globalAlpha = seg(t, 0.85, 1);
+      text('= 32π − 64 ≈ 36,53', txtX, rowY(3), C.yellow, 0.068); ctx.restore();
+    }
+  }
+
+  // ---------- paper mode ----------
+  function sheet(g, shadow = true) {
+    const [a, b] = g.P(-4, 4);
+    ctx.save(); if (shadow) { ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5; }
+    ctx.fillStyle = PAPER.sheet; ctx.fillRect(a, b, 8 * u, 8 * u); ctx.restore();
+    ctx.save(); ctx.strokeStyle = PAPER.stroke; ctx.lineWidth = 2; ctx.strokeRect(a, b, 8 * u, 8 * u); ctx.restore();
+  }
+  function caption(s1, s2) {
+    text(s1, cx, rowY(0) + W * 0.02, C.line, 0.062, 'center');
+    if (s2) text(s2, cx, rowY(1) + W * 0.02, C.yellow, 0.058, 'center');
+  }
+  const semis = [[0, 4, 0, Math.PI], [4, 0, Math.PI / 2, Math.PI * 1.5], [0, -4, Math.PI, Math.PI * 2], [-4, 0, -Math.PI / 2, Math.PI / 2]];
+  function arcs(g, prog, showCompass) {
+    ctx.save(); ctx.strokeStyle = PAPER.stroke; ctx.lineWidth = 2;
+    semis.forEach(([x, y, a0, a1], i) => {
+      const f = Math.min(1, Math.max(0, prog * 4 - i)); if (f <= 0) return;
+      const [px, py] = g.P(x, y), ang = a0 + (a1 - a0) * f;
+      ctx.beginPath(); ctx.arc(px, py, 4 * u, a0, ang); ctx.stroke();
+      if (showCompass && f < 1) { // compass legs
+        const qx = px + 4 * u * Math.cos(ang), qy = py + 4 * u * Math.sin(ang);
+        const hx = (px + qx) / 2 - (qy - py) * 0.35, hy = (py + qy) / 2 + (qx - px) * 0.35;
+        ctx.save(); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.lineTo(qx, qy); ctx.stroke();
+        ctx.fillStyle = '#c0392b'; ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      }
+    });
+    ctx.restore();
+  }
+  function midpoints(g, alpha) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.fillStyle = '#e8438c';
+    [[0,4],[4,0],[0,-4],[-4,0]].forEach(([x, y]) => { const [a, b] = g.P(x, y); ctx.beginPath(); ctx.arc(a, b, 5, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+  // outer segment over chord (A,B) with corner K; reflect across chord by factor sc (1 → -1)
+  const chords = [[[0,4],[4,0],[4,4]], [[4,0],[0,-4],[4,-4]], [[0,-4],[-4,0],[-4,-4]], [[-4,0],[0,4],[-4,4]]];
+  function outerSeg(g, A, B, K, color, alpha, sc = 1) {
+    const [ax, ay] = g.P(...A), [bx, by] = g.P(...B), [kx, ky] = g.P(...K);
+    let nx = kx - (ax + bx) / 2, ny = ky - (ay + by) / 2; const L = Math.hypot(nx, ny); nx /= L; ny /= L;
+    const m = sc - 1;
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.translate(ax, ay); ctx.transform(1 + m * nx * nx, m * nx * ny, m * nx * ny, 1 + m * ny * ny, 0, 0); ctx.translate(-ax, -ay);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.lineTo(kx, ky); ctx.closePath(); ctx.clip();
+    g.circ(0, 0, 4); ctx.fillStyle = color; ctx.fill();
+    ctx.strokeStyle = PAPER.stroke; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPaper() {
+    const g = G(cx, cy, u);
+    if (step === 0) { sheet(g); caption('Cắt ghép giấy màu', 'Hình vuông cạnh 8 cm'); return; }
+    if (step <= 3) {
+      sheet(g);
+      if (step === 1) {
+        midpoints(g, seg(t, 0.2, 0.6));
+        ctx.save(); ctx.globalAlpha = seg(t, 0.5, 0.9);
+        const [a, b] = g.P(0, 4); text('8 cm', a, b - W * 0.035, C.line, 0.05, 'center');
+        const [c, d] = g.P(-4, 2); text('4 cm', c + W * 0.06, d, '#e8438c', 0.042, 'center');
+        ctx.restore();
+        caption('Bước 1: Đánh dấu trung điểm');
+        return;
+      }
+      if (step === 3) { ctx.save(); ctx.globalAlpha = ease(seg(t, 0, 0.8)); petals(g, PAPER.petal); ctx.restore(); }
+      arcs(g, step === 2 ? seg(t, 0, 0.95) : 1, step === 2);
+      midpoints(g, 1);
+      caption(step === 2 ? 'Bước 2: Quay compa, bán kính 4 cm' : 'Bước 3: Tô màu 4 cánh hoa', step === 3 ? 'Đây là phần tô đậm' : '');
+      return;
+    }
+    if (step === 4) {
+      const gap = 0.35 * ease(seg(t, 0.6, 1));
+      drawHalf(true, gap, 1); drawHalf(false, -gap, 1);
+      if (t < 0.6) {
+        const f = seg(t, 0.05, 0.55), [a, b] = g.P(-4, 0);
+        ctx.save(); ctx.setLineDash([8, 6]); ctx.strokeStyle = '#e8438c'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(a + 8 * u, b); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.font = `${W * 0.08}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('✂️', a + 8 * u * f, b); ctx.restore();
+      }
+      caption('Bước 4: Cắt đôi theo đường giữa');
+      return;
+    }
+    if (step === 5) {
+      const k = ease(seg(t, 0.05, 0.85));
+      // background sheet appears under the pieces
+      ctx.save(); ctx.globalAlpha = seg(t, 0.8, 1); sheet(g); ctx.restore();
+      drawHalf(true, 0.35 + (-4 - 0.35) * k, 1);
+      drawHalf(false, -0.35 + (4 + 0.35) * k, k > 0 && k < 1 ? 0.92 : 1);
+      caption('Bước 5: Đổi chỗ, dán giấy nền', t > 0.85 ? 'Được hình tròn bán kính 4 cm' : '');
+      return;
+    }
+    // step 6
+    drawFigure(1);
+    const r = seg(t, 0, 0.25);
+    ctx.save(); ctx.setLineDash([7, 5]); rhombLines('#e8438c', r, 2.5); ctx.restore();
+    const cut = seg(t, 0.3, 0.42);
+    if (cut > 0) chords.forEach(([A, B, K]) => outerSeg(g, A, B, K, PAPER.sheet, cut)); // empty holes after cutting
+    const fold = ease(seg(t, 0.45, 0.85));
+    if (cut > 0) chords.forEach(([A, B, K]) => outerSeg(g, A, B, K, PAPER.piece, 0.9 * cut, 1 - 2 * fold));
+    caption('Bước 6: Gấp viên phân vào trong', t > 0.85 ? 'S tô đậm = 2 × (S tròn − S thoi)' : '');
+  }
+
+  function setUI(s) {
+    document.querySelectorAll(`.list[data-list="${mode}"] button.step`).forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.step === s)));
+    document.getElementById('note').innerHTML = (mode === 'paper' ? PNOTES : NOTES)[s];
+  }
+  const DURS = { geo: [0, 3200, 2200, 2200, 2400, 4800], paper: [0, 1800, 4200, 1800, 2600, 3200, 5200] };
+  function play(s, done) {
+    step = s; t = 0; setUI(s);
+    if (anim) cancelAnimationFrame(anim);
+    if (reduce || s === 0) { t = 1; draw(); done && done(); return; }
+    const t0 = performance.now();
+    const tick = now => { t = Math.min(1, (now - t0) / DURS[mode][s]); draw();
+      if (t < 1) anim = requestAnimationFrame(tick); else done && done(); };
+    anim = requestAnimationFrame(tick);
+  }
+  function stopAuto() { clearTimeout(autoTimer); autoTimer = null; }
+  function auto(s = 1) {
+    if (s >= DURS[mode].length) { stopAuto(); return; }
+    play(s, () => { autoTimer = setTimeout(() => auto(s + 1), 700); });
+  }
+
+  document.querySelectorAll('button.step').forEach(b => b.addEventListener('click', () => { stopAuto(); play(+b.dataset.step); }));
+  document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+    stopAuto(); mode = b.dataset.mode; th = mode === 'paper' ? PAPER : GEO;
+    document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    document.querySelectorAll('.list').forEach(l => { l.hidden = l.dataset.list !== mode; });
+    document.querySelectorAll('button.step').forEach(x => x.setAttribute('aria-pressed', 'false'));
+    play(0);
+  }));
+  document.getElementById('auto').addEventListener('click', () => { stopAuto(); play(0); autoTimer = setTimeout(() => auto(1), 600); });
+  document.getElementById('reset').addEventListener('click', () => { stopAuto(); play(0); });
+  window.addEventListener('resize', resize);
+  setUI(0); resize();
+  if (document.fonts) document.fonts.ready.then(draw);
+})();
+</script>
+</body>
+</html>

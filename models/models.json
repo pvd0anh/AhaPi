@@ -32,5 +32,21 @@
     "tag": "STEM",
     "new": true,
     "image": "art/xuong-bia-carton.svg"
+  },
+  {
+    "file": "cat-ghep-hinh.html",
+    "title": "Tư duy cắt ghép hình",
+    "text": "Dựng hình, cắt 8 viên phân giấy màu rồi xoay ghép thành số 8 để tính diện tích phần màu cam mà không cần tính từng mảnh.",
+    "tag": "STEM",
+    "new": true,
+    "image": "art/cat-ghep-hinh.svg"
+  },
+  {
+    "file": "canh-hoa-hinh-vuong.html",
+    "title": "Cánh hoa trong hình vuông",
+    "text": "Cắt đôi hình vuông, đổi chỗ hai nửa để 4 cánh hoa ghép thành hình tròn, rồi tính diện tích phần tô đậm bằng hình tròn và hình thoi.",
+    "tag": "Toán 6",
+    "new": true,
+    "image": "art/canh-hoa-hinh-vuong.svg"
   }
 ]

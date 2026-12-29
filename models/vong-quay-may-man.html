@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vòng quay may mắn – Xác suất thực nghiệm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Be+Vietnam+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --paper:#F5F8FC; --grid:#DCE6F2; --ink:#1B2A41; --muted:#5A6B82; --card:#FFFFFF; --line:#C9D6E6;
+  --red:#E23D3D; --yellow:#F2B705; --blue:#1F6FD6;
+  --red-soft:#FDE8E8; --yellow-soft:#FFF5D6; --blue-soft:#E3EEFC;
+  --btn:#1B2A41; --btn-ink:#FFFFFF;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#141C2A; --grid:#1F2A3C; --ink:#EAF0F8; --muted:#9FB0C6; --card:#1B2536; --line:#2E3C53;
+    --red-soft:#3A1E24; --yellow-soft:#3A3218; --blue-soft:#18294A;
+    --btn:#EAF0F8; --btn-ink:#141C2A;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#141C2A; --grid:#1F2A3C; --ink:#EAF0F8; --muted:#9FB0C6; --card:#1B2536; --line:#2E3C53;
+  --red-soft:#3A1E24; --yellow-soft:#3A3218; --blue-soft:#18294A;
+  --btn:#EAF0F8; --btn-ink:#141C2A;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:28px 28px;
+}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 32px}
+h1{
+  font-family:"Baloo 2","Be Vietnam Pro",system-ui,sans-serif;
+  font-weight:800;font-size:clamp(1.6rem,3.6vw,2.5rem);line-height:1.1;margin:4px 0 2px;
+}
+.sub{color:var(--muted);margin:0 0 18px;font-size:1rem}
+.layout{display:grid;grid-template-columns:minmax(300px,0.9fr) 1.1fr;gap:20px;align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px}
+.panel h2{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:700;font-size:1.3rem;margin:0 0 12px}
+
+/* Spinner */
+.wheel-box{position:relative;width:min(100%,380px);margin:0 auto;aspect-ratio:1}
+.pointer{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;
+  border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--ink);z-index:2;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.15))}
+#wheel{width:100%;height:100%;display:block;transform:rotate(0deg)}
+.result{
+  text-align:center;margin:14px 0 10px;font-size:1.15rem;min-height:1.7em;font-weight:600;
+}
+.chip{display:inline-block;padding:2px 14px;border-radius:999px;color:#fff;font-weight:700}
+.chip.y{color:#3a2c00}
+.controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+button{
+  font:inherit;font-weight:700;cursor:pointer;border-radius:12px;border:2px solid var(--ink);
+  padding:10px 16px;background:var(--card);color:var(--ink);min-height:44px;
+}
+button.main{background:var(--btn);color:var(--btn-ink);font-size:1.15rem;padding:12px 30px;flex-basis:100%;max-width:260px}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%}
+.reset{border-style:dashed;font-weight:600}
+
+/* Table */
+.tbl-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:420px;text-align:center}
+th,td{border:2px solid var(--line);padding:10px 8px}
+th{font-size:.95rem;font-weight:700;line-height:1.3}
+td{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-size:2rem;font-weight:800;line-height:1.1}
+th.r,td.r{background:var(--red-soft)} th.y,td.y{background:var(--yellow-soft)} th.b,td.b{background:var(--blue-soft)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+td.bump{animation:bump .35s ease}
+@keyframes bump{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+/* Probability */
+.probs{margin-top:18px;display:grid;gap:10px}
+.prob{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.prob .name{font-weight:700;min-width:120px}
+.formula{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1.05rem}
+.frac{display:inline-flex;flex-direction:column;align-items:center;line-height:1.15;vertical-align:middle}
+.frac .num{border-bottom:2px solid currentColor;padding:0 4px}
+.frac .den{padding:0 4px}
+.frac.words{font-size:.82rem;color:var(--muted)}
+.frac.nums{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.25rem}
+.val{font-family:"Baloo 2","Be Vietnam Pro",sans-serif;font-weight:800;font-size:1.25rem}
+.bar{grid-column:1/-1;height:10px;background:var(--grid);border-radius:999px;overflow:hidden}
+.bar span{display:block;height:100%;width:0;transition:width .4s ease}
+.note{color:var(--muted);font-size:.9rem;margin:12px 0 0}
+@media (max-width:520px){.prob{grid-template-columns:1fr}.prob .name{min-width:0}}
+@media (prefers-reduced-motion:reduce){td.bump{animation:none}.bar span{transition:none}}
+.home-link{display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px 6px 8px;border-radius:99px;
+  border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:13.5px;font-weight:600;text-decoration:none}
+.home-link:hover{color:var(--ink);border-color:var(--muted)}
+.home-link:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.home-link b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#5B3FA8;color:#fff;
+  font-family:Georgia,serif;font-style:italic;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home-link" href="../index.html"><b>π</b>← Trang chủ AhaPi</a>
+  <h1>Vòng quay may mắn</h1>
+  <p class="sub">Quay vòng quay, ghi lại kết quả và quan sát xác suất thực nghiệm thay đổi sau mỗi lượt.</p>
+
+  <div class="layout">
+    <!-- LEFT: Spinner -->
+    <section class="panel" aria-label="Vòng quay">
+      <h2>🎮 Vòng quay</h2>
+      <div class="wheel-box">
+        <div class="pointer" aria-hidden="true"></div>
+        <svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="Vòng quay chia 3 phần: Đỏ, Vàng, Xanh">
+          <circle r="106" fill="var(--ink)"/>
+          <!-- Sectors: 0°–120° Đỏ, 120°–240° Vàng, 240°–360° Xanh (đo từ đỉnh, chiều kim đồng hồ) -->
+          <path d="M0 0 L0 -100 A100 100 0 0 1 86.603 50 Z" fill="var(--red)"/>
+          <path d="M0 0 L86.603 50 A100 100 0 0 1 -86.603 50 Z" fill="var(--yellow)"/>
+          <path d="M0 0 L-86.603 50 A100 100 0 0 1 0 -100 Z" fill="var(--blue)"/>
+          <g stroke="#fff" stroke-width="2.5">
+            <line x1="0" y1="0" x2="0" y2="-100"/><line x1="0" y1="0" x2="86.603" y2="50"/><line x1="0" y1="0" x2="-86.603" y2="50"/>
+          </g>
+          <g font-family="Baloo 2, Be Vietnam Pro, sans-serif" font-weight="800" font-size="17" text-anchor="middle">
+            <text x="0" y="0" fill="#fff" transform="rotate(60) translate(0 -58)">ĐỎ</text>
+            <text x="0" y="0" fill="#3a2c00" transform="rotate(180) translate(0 -58) rotate(180) translate(0 6)">VÀNG</text>
+            <text x="0" y="0" fill="#fff" transform="rotate(300) translate(0 -58)">XANH</text>
+          </g>
+          <circle r="16" fill="#fff" stroke="var(--ink)" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="result" id="result" aria-live="polite">Bấm “Quay” để bắt đầu</div>
+      <div class="controls">
+        <button class="main" id="spin1">Quay</button>
+        <div class="quick">
+          <button data-n="10">Quay 10 lần</button>
+          <button data-n="50">Quay 50 lần</button>
+          <button data-n="100">Quay 100 lần</button>
+        </div>
+        <button class="reset" id="reset">Làm lại từ đầu</button>
+      </div>
+    </section>
+
+    <!-- RIGHT: Table + probability -->
+    <section class="panel" aria-label="Bảng kết quả">
+      <h2>📊 Bảng kết quả tổng hợp</h2>
+      <div class="tbl-scroll">
+        <table>
+          <tr>
+            <th>Tổng số lần quay</th>
+            <th class="r"><span class="dot" style="background:var(--red)"></span>Số lần ra màu Đỏ</th>
+            <th class="y"><span class="dot" style="background:var(--yellow)"></span>Số lần ra màu Vàng</th>
+            <th class="b"><span class="dot" style="background:var(--blue)"></span>Số lần ra màu Xanh</th>
+          </tr>
+          <tr>
+            <td id="cTotal">0</td><td class="r" id="cR">0</td><td class="y" id="cY">0</td><td class="b" id="cB">0</td>
+          </tr>
+        </table>
+      </div>
+
+      <div class="probs" id="probs"></div>
+      <p class="note">Xác suất thực nghiệm = Số lần xuất hiện màu đó ÷ Tổng số lần quay. Kết quả làm tròn đến 2 chữ số thập phân.</p>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  const COLORS = [
+    {key:'R', name:'Đỏ',   css:'var(--red)',    chip:'',  start:0},
+    {key:'Y', name:'Vàng', css:'var(--yellow)', chip:'y', start:120},
+    {key:'B', name:'Xanh', css:'var(--blue)',   chip:'',  start:240}
+  ];
+  const counts = {R:0, Y:0, B:0};
+  let total = 0, rotation = 0, busy = false;
+
+  const wheel = document.getElementById('wheel');
+  const resultEl = document.getElementById('result');
+  const buttons = Array.from(document.querySelectorAll('button'));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Probability rows
+  const probsEl = document.getElementById('probs');
+  COLORS.forEach(c=>{
+    const row = document.createElement('div');
+    row.className = 'prob';
+    row.innerHTML =
+      '<div class="name"><span class="dot" style="background:'+c.css+'"></span>Màu '+c.name+'</div>'+
+      '<div class="formula">'+
+        '<span class="frac words"><span class="num">Số lần ra màu '+c.name+'</span><span class="den">Tổng số lần quay</span></span>'+
+        '<span>=</span>'+
+        '<span class="frac nums"><span class="num" id="n'+c.key+'">0</span><span class="den" id="d'+c.key+'">0</span></span>'+
+        '<span>=</span>'+
+        '<span class="val" id="v'+c.key+'">—</span>'+
+      '</div>'+
+      '<div class="bar"><span id="bar'+c.key+'" style="background:'+c.css+'"></span></div>';
+    probsEl.appendChild(row);
+  });
+
+  const fmt = x => x.toFixed(2).replace('.', ',');
+  const fmtPct = x => (x*100).toFixed(1).replace('.', ',') + '%';
+
+  function bump(id){
+    const el = document.getElementById(id);
+    el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump');
+  }
+
+  function render(){
+    document.getElementById('cTotal').textContent = total;
+    document.getElementById('cR').textContent = counts.R;
+    document.getElementById('cY').textContent = counts.Y;
+    document.getElementById('cB').textContent = counts.B;
+    COLORS.forEach(c=>{
+      document.getElementById('n'+c.key).textContent = counts[c.key];
+      document.getElementById('d'+c.key).textContent = total;
+      const v = document.getElementById('v'+c.key);
+      const bar = document.getElementById('bar'+c.key);
+      if(total === 0){ v.textContent = '—'; bar.style.width = '0'; }
+      else{
+        const p = counts[c.key]/total;
+        v.textContent = '≈ ' + fmt(p) + ' (' + fmtPct(p) + ')';
+        bar.style.width = (p*100) + '%';
+      }
+    });
+  }
+
+  function setBusy(b){ busy = b; buttons.forEach(btn=>btn.disabled = b); }
+
+  function spin(n){
+    if(busy) return;
+    setBusy(true);
+    const results = [];
+    for(let i=0;i<n;i++) results.push(Math.floor(Math.random()*3));
+    const last = COLORS[results[results.length-1]];
+
+    // Random angle inside the final sector (avoid borders)
+    const a = last.start + 10 + Math.random()*100;
+    const current = ((rotation % 360) + 360) % 360;
+    let delta = ((360 - a) - current + 360) % 360;
+    const turns = n === 1 ? 5 : 3;
+    rotation += turns*360 + delta;
+    const dur = reduce ? 0 : (n === 1 ? 3200 : 1600);
+
+    wheel.style.transition = dur ? 'transform '+dur+'ms cubic-bezier(.17,.67,.2,1)' : 'none';
+    wheel.style.transform = 'rotate('+rotation+'deg)';
+    resultEl.textContent = n === 1 ? 'Đang quay…' : 'Đang quay '+n+' lần…';
+
+    setTimeout(()=>{
+      results.forEach(i=>{ counts[COLORS[i].key]++; });
+      total += n;
+      render();
+      bump('cTotal');
+      const changed = new Set(results.map(i=>'c'+COLORS[i].key));
+      changed.forEach(bump);
+      if(n === 1){
+        resultEl.innerHTML = 'Kết quả: <span class="chip '+last.chip+'" style="background:'+last.css+'">'+last.name+'</span>';
+      }else{
+        const r = results.filter(i=>i===0).length, y = results.filter(i=>i===1).length, b = results.filter(i=>i===2).length;
+        resultEl.innerHTML = n+' lượt vừa quay: Đỏ '+r+' · Vàng '+y+' · Xanh '+b;
+      }
+      setBusy(false);
+    }, dur + 60);
+  }
+
+  document.getElementById('spin1').addEventListener('click', ()=>spin(1));
+  document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click', ()=>spin(parseInt(b.dataset.n,10))));
+  document.getElementById('reset').addEventListener('click', ()=>{
+    if(busy) return;
+    counts.R = counts.Y = counts.B = 0; total = 0;
+    resultEl.textContent = 'Bấm “Quay” để bắt đầu';
+    render();
+  });
+  document.addEventListener('keydown', e=>{
+    if((e.code === 'Space' || e.code === 'Enter') && e.target === document.body){ e.preventDefault(); spin(1); }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

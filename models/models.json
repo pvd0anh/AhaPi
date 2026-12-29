@@ -56,5 +56,13 @@
     "tag": "Toán 6",
     "new": true,
     "image": "art/may-quay-180.svg"
+  },
+  {
+    "file": "vong-quay-may-man.html",
+    "title": "Vòng quay may mắn",
+    "text": "Quay vòng quay 3 màu 1, 10, 50 hay 100 lần, ghi bảng kết quả và xem xác suất thực nghiệm thay đổi sau mỗi lượt.",
+    "tag": "Toán 6",
+    "new": true,
+    "image": "art/vong-quay-may-man.svg"
   }
 ]
